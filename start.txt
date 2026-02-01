@@ -1,0 +1,9 @@
+mkdir fastapi-images
+cd fastapi-images
+python -m venv venv
+.\venv\Scripts\activate   # Windows
+# または source venv/bin/activate  # Linux/Mac
+
+pip install fastapi uvicorn jinja2 python-multipart
+
+uvicorn main:app --reload

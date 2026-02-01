@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>{{ filename }}</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            box-sizing: border-box;
+        }
+        h1 {
+            font-size: 18px;
+            margin: 10px 0;
+        }
+        .image-container {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            max-height: 80vh;
+        }
+        .image-container img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+        .nav {
+            margin: 10px;
+        }
+        .nav a {
+            margin: 0 15px;
+            font-size: 18px;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <h1>{{ filename }}</h1>
+    <div class="image-container">
+        <img src="/static/images/{{ filename }}" alt="{{ filename }}">
+    </div>
+
+    <div class="nav">
+        {% if prev_file %}
+            <a href="/image/{{ prev_file }}">← 前へ</a>
+        {% endif %}
+        <a href="/">一覧へ戻る</a>
+        {% if next_file %}
+            <a href="/image/{{ next_file }}">次へ →</a>
+        {% endif %}
+    </div>
+</body>
+</html>

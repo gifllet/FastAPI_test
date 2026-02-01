@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Image Gallery</title>
+<style>
+body { font-family: sans-serif; margin: 0; padding: 20px; }
+.gallery { display: flex; flex-wrap: wrap; gap: 10px; }
+.item { position: relative; }
+.item img { max-width: 150px; cursor: pointer; border: 1px solid #ccc; display:block; }
+
+/* フォルダ切替UI */
+#folder-select { margin-bottom: 20px; }
+
+/* モーダル背景 */
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    top:0; left:0;
+    width: 100%; height: 100%;
+    background: rgba(0,0,0,0.9);
+    justify-content: center;
+    align-items: center;
+}
+
+/* モーダル画像 */
+.modal img {
+    max-width: 100vw;
+    max-height: 100vh;
+    object-fit: contain;
+    display: block;
+}
+
+/* ナビボタン */
+.nav-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 40px;
+    color: white;
+    cursor: pointer;
+    user-select: none;
+    padding: 10px;
+}
+.prev { left: 20px; }
+.next { right: 20px; }
+
+/* 閉じるボタン */
+.close {
+    position: absolute;
+    top: 20px; right: 30px;
+    font-size: 30px;
+    color: white;
+    cursor: pointer;
+}
+
+/* キャプション（左上固定・折り返し対応） */
+#caption {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    color: #fff;
+    background: rgba(0,0,0,0.6);
+    padding: 5px 10px;
+    border-radius: 5px;
+    font-size: 14px;
+    max-width: 60vw;
+    word-wrap: break-word;
+    white-space: normal;
+}
+</style>
+</head>
+<body>
+<h1>Gallery</h1>
+
+<!-- 表示フォルダ切替 -->
+<label for="folder-select">表示フォルダ:</label>
+<select id="folder-select">
+    {% for folder in subfolders %}
+    <option value="{{ folder }}" {% if folder==current_folder %}selected{% endif %}>{{ folder }}</option>
+    {% endfor %}
+</select>
+<button id="change-folder">切替</button>
+
+<div class="gallery">
+{% for img in images %}
+<div class="item">
+    <img src="/static/gallery/{{ current_folder }}/{{ img }}" alt="{{ img }}" data-index="{{ loop.index0 }}">
+</div>
+{% endfor %}
+</div>
+
+<!-- モーダル -->
+<div id="modal" class="modal">
+    <span class="close" aria-label="close">&times;</span>
+    <span class="nav-btn prev" aria-label="prev">&#10094;</span>
+    <img id="modal-img" src="" alt="">
+    <span class="nav-btn next" aria-label="next">&#10095;</span>
+    <div id="caption"></div>
+</div>
+
+<script>
+const images = {{ images | tojson }};
+let currentIndex = 0;
+
+const modal = document.getElementById("modal");
+const modalImg = document.getElementById("modal-img");
+const caption = document.getElementById("caption");
+const closeBtn = document.querySelector(".close");
+const prevBtn = document.querySelector(".prev");
+const nextBtn = document.querySelector(".next");
+
+// サムネイルクリックでモーダル
+document.querySelectorAll(".item img").forEach(img => {
+    img.addEventListener("click", () => {
+        currentIndex = parseInt(img.dataset.index, 10);
+        showImage();
+        modal.style.display = "flex";
+    });
+});
+
+// モーダル閉じる
+closeBtn.onclick = () => modal.style.display = "none";
+modal.addEventListener("click", e => { if(e.target===modal) modal.style.display="none"; });
+
+// ナビ
+prevBtn.onclick = () => { currentIndex=(currentIndex-1+images.length)%images.length; showImage(); };
+nextBtn.onclick = () => { currentIndex=(currentIndex+1)%images.length; showImage(); };
+
+// キーボード対応
+document.addEventListener("keydown", e=>{
+    if(modal.style.display==="flex"){
+        if(e.key==="ArrowLeft") prevBtn.onclick();
+        if(e.key==="ArrowRight") nextBtn.onclick();
+        if(e.key==="Escape") closeBtn.onclick();
+    }
+});
+
+// 表示画像更新
+function showImage(){
+    modalImg.src = "/static/gallery/{{ current_folder }}/" + images[currentIndex];
+    caption.textContent = images[currentIndex]; // フルファイル名
+}
+
+// フォルダ切替
+document.getElementById("change-folder").addEventListener("click", ()=>{
+    const folder = document.getElementById("folder-select").value;
+    window.location.href = "/?folder=" + folder;
+});
+</script>
+</body>
+</html>
